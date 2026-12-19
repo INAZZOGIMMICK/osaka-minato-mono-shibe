@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>もの×しべ｜大阪市港区 物々交換×わらしべ長者</title>
+<meta name="description" content="大阪市港区の物々交換×わらしべ長者掲示板。会員登録なし。捨てる前に、誰かと交換。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== 導入画面（スプラッシュ） ===== -->
+<div id="splash" role="button" aria-label="タップしてはじめる" tabindex="0">
+  <div class="splash-inner">
+    <div class="logo-group" aria-hidden="true">
+      <span class="shape shape-circle"></span>
+      <span class="shape shape-triangle"></span>
+      <span class="shape shape-square"></span>
+      <span class="shape shape-cross"></span>
+    </div>
+    <h1 class="splash-title">もの×しべ</h1>
+    <p class="splash-sub">大阪市港区 物々交換×わらしべ長者</p>
+    <p class="splash-guide">タップ／上にスライド ではじめる</p>
+  </div>
+</div>
+
+<!-- ===== 本体 ===== -->
+<div id="app" aria-hidden="true">
+  <header class="site-header">
+    <div class="header-inner">
+      <p class="header-kicker">大阪市港区</p>
+      <h1 class="header-title">もの<span class="title-x">×</span>しべ</h1>
+      <p class="header-sub">捨てる前に、誰かと交換。会員登録なしの掲示板。</p>
+    </div>
+  </header>
+
+  <div id="config-warning" class="config-warning" hidden>
+    Firebase の設定がまだ入っていません（<code>js/firebase-config.js</code> を差し替えてください）。画面の確認だけできます。
+  </div>
+
+  <nav class="mode-switch" aria-label="モード切替">
+    <button type="button" id="mode-barter" class="mode-btn is-active">物々交換</button>
+    <button type="button" id="mode-warashibe" class="mode-btn">わらしべ長者</button>
+  </nav>
+
+  <main>
+    <!-- ===== 物々交換 ===== -->
+    <section id="section-barter">
+      <div class="section-head">
+        <h2>物々交換・譲渡</h2>
+        <button type="button" class="btn btn-red" id="open-post-form">＋ 投稿する</button>
+      </div>
+      <p class="section-note">投稿は3ヶ月で自動終了。連絡用SNSリンクは公開されず、交換が成立した相手同士だけに表示されます。</p>
+
+      <div class="filters">
+        <input type="search" id="filter-search" placeholder="キーワード検索" aria-label="キーワード検索">
+        <select id="filter-category" aria-label="カテゴリー絞り込み"></select>
+        <div class="kind-filter" role="group" aria-label="種別絞り込み">
+          <button type="button" class="chip is-active" data-kind="all">全部</button>
+          <button type="button" class="chip" data-kind="exchange">交換希望</button>
+          <button type="button" class="chip" data-kind="giveaway">無料で譲ります</button>
+        </div>
+      </div>
+
+      <div id="post-list" class="card-list"></div>
+      <p id="post-empty" class="empty" hidden>まだ投稿がありません。最初の1件を投稿してみてください。</p>
+      <p id="post-loading" class="empty">読み込み中…</p>
+    </section>
+
+    <!-- ===== わらしべ長者 ===== -->
+    <section id="section-warashibe" hidden>
+      <div class="section-head">
+        <h2>わらしべ長者</h2>
+        <button type="button" class="btn btn-red" id="open-chain-form">＋ はじめる</button>
+      </div>
+
+      <div class="diagram-card">
+        <h3>交換は輪になる</h3>
+        <div class="diagram" aria-label="①と②、②と③のように隣同士が交換し、最終ポイントの品は最初の投稿者が受け取る図">
+          <span class="d-num">①</span><span class="d-arrow">⇄</span>
+          <span class="d-num">②</span><span class="d-arrow">⇄</span>
+          <span class="d-num">③</span><span class="d-arrow">⇄</span>
+          <span class="d-ellipsis">…</span><span class="d-arrow">⇄</span>
+          <span class="d-num">⑨</span><span class="d-arrow">⇄</span>
+          <span class="d-num d-goal">⑩</span><span class="d-arrow">→</span>
+          <span class="d-num">①へ</span>
+        </div>
+        <p>隣同士が順番に交換していき、<strong>最終ポイントの品は、最初に投稿した人（①）が受け取ります</strong>。</p>
+        <ul class="rules-list">
+          <li>期限は開始から<strong>1週間</strong>。参加者は<strong>最大10人</strong>で、<strong>⑩が投稿された時点で必ずゴール</strong>して終了します。</li>
+          <li>交換したい人は、現在の品に対して自分の品を上書き投稿します。前の品は履歴として残ります。</li>
+          <li>SNSリンクは公開されず、成立した隣同士（終了時は最終⇄最初も）だけに表示されます。</li>
+        </ul>
+      </div>
+
+      <div id="chain-list" class="card-list"></div>
+      <p id="chain-empty" class="empty" hidden>まだチェーンがありません。最初の品を出して、わらしべをはじめてみてください。</p>
+      <p id="chain-loading" class="empty">読み込み中…</p>
+    </section>
+
+    <!-- ===== 管理コードで連絡先確認 ===== -->
+    <section class="reveal-card">
+      <h2>管理コードで連絡先を確認</h2>
+      <p>SNSリンクは成立した相手同士だけに表示され、掲示板上には公開されません。管理コードを他人に教えないでください。</p>
+      <form id="reveal-form" class="reveal-form">
+        <input type="text" id="reveal-code" placeholder="管理コード（例: ABCD-EFGH-JKMN-PQRS）" autocomplete="off" required>
+        <button type="submit" class="btn btn-black">確認する</button>
+      </form>
+      <div id="reveal-result" class="reveal-result" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>もの×しべ｜大阪市港区 物々交換×わらしべ長者</p>
+    <button type="button" class="footer-link" id="open-rules">規約・禁止事項</button>
+  </footer>
+</div>
+
+<!-- ===== モーダル共通 ===== -->
+<div id="modal-overlay" class="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button type="button" class="modal-close" id="modal-close" aria-label="閉じる">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

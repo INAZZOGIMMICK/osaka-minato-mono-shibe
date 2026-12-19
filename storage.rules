@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// もの×しべ Cloud Storage セキュリティルール
+//
+// 方針:
+// - 投稿写真 (photos/ 配下) は掲示板に表示するため誰でも読める。
+// - アップロードはブラウザから許可しない。写真は圧縮済みデータを
+//   Cloud Functions が受け取り、検証してから Admin SDK で保存する。
+//   これにより、容量・形式チェックと投稿回数制限をサーバー側で強制できる。
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /photos/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

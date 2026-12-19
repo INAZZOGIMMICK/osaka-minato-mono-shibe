@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// もの×しべ Firestore セキュリティルール
+//
+// 方針:
+// - 公開コレクション (posts / chains / chain_items) は誰でも読める。
+//   これらには SNS リンクや管理コードを含めない。
+// - 書き込みはブラウザから一切許可しない。すべての書き込みは
+//   Cloud Functions (Admin SDK) 経由のみ。Admin SDK はルールを迂回する。
+// - 非公開コレクション (applications / private_contacts / rate_limits /
+//   reports) はブラウザから読み書きとも完全拒否。
+//   SNS リンクの開示判定は Cloud Functions が行い、
+//   成立した相手同士にだけ返す。
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- 公開データ: 読み取りのみ許可 ----
+    match /posts/{postId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /chains/{chainId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /chain_items/{itemId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ---- 非公開データ: ブラウザからは完全拒否 ----
+    // 申込み内容（交換品・メッセージ）。投稿者への提示は
+    // 管理コード照合を通した Cloud Functions 経由のみ。
+    match /applications/{applicationId} {
+      allow read, write: if false;
+    }
+
+    // SNS リンクと管理コードのハッシュ。
+    match /private_contacts/{contactId} {
+      allow read, write: if false;
+    }
+
+    // 管理コード照合・投稿の試行回数制限用。
+    match /rate_limits/{limitId} {
+      allow read, write: if false;
+    }
+
+    // 通報。運営が Firebase コンソールで確認する。
+    match /reports/{reportId} {
+      allow read, write: if false;
+    }
+
+    // 上記以外はすべて拒否。
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
